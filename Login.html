@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Love You ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            font-family: 'Courier New', 'Poppins', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        /* === LOGIN STYLE === */
+        #loginPage {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 105, 180, 0.5);
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.4);
+            width: 300px;
+        }
+
+        #loginPage h2 {
+            color: #ff69b4;
+            margin-bottom: 20px;
+            text-shadow: 0 0 8px #ff69b4;
+        }
+
+        #loginPage input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            outline: none;
+            font-size: 16px;
+        }
+
+        #loginPage input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        #loginPage button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #ff69b4;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #loginPage button:hover {
+            background: #ff4da6;
+            transform: scale(1.03);
+        }
+
+        /* === ANIMASI LOVE STYLE === */
+        #greeting {
+            position: absolute;
+            top: 20px;
+            font-size: 2rem;
+            text-align: center;
+            z-index: 10;
+            color: #ff69b4;
+            text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        .fade-in {
+            opacity: 1 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Halaman Login -->
+    <div id="loginPage">
+        <h2>❤️ Secret Love ❤️</h2>
+        <p>Masukkan nama & password</p>
+        <input type="text" id="username" placeholder="Nama kamu" autocomplete="off" />
+        <input type="password" id="password" placeholder="Password" autocomplete="off" />
+        <button onclick="handleLogin()">Buka Pesan 💖</button>
+    </div>
+
+    <!-- Teks Sapaan & Canvas -->
+    <div id="greeting">Hai someone ❤️</div>
+    <canvas id="heartCanvas"></canvas>
+
+    <script>
+        let isLoggedIn = false;
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function heartPoint(t) {
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            return { x, y };
+        }
+
+        let angleOffset = 0;
+        let animationRunning = false;
+
+        function drawHeartText() {
+            if (!animationRunning) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const scale = Math.min(canvas.width, canvas.height) / 30;
+            const offsetX = canvas.width / 2;
+            const offsetY = canvas.height / 2;
+            const text = "I Love You ";
+
+            for (let i = 0; i < 100; i++) {
+                const t = (i / 100) * Math.PI * 2 + angleOffset;
+                const point = heartPoint(t);
+                const x = offsetX + point.x * scale;
+                const y = offsetY + point.y * scale;
+
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(t + Math.PI / 2);
+                ctx.fillStyle = '#ff69b4';
+                ctx.font = '16px Courier New';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#ff69b4';
+                ctx.fillText(text, 0, 0);
+                ctx.restore();
+            }
+
+            angleOffset += 0.015;
+            requestAnimationFrame(drawHeartText);
+        }
+
+        function handleLogin() {
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+
+            if (!user || !pass) {
+                alert("Isi nama dan password dulu ya 💖");
+                return;
+            }
+
+            // Login sukses → sembunyikan login, tampilkan animasi
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('greeting').innerText = `Hai ${user} ❤️`;
+            document.getElementById('greeting').classList.add('fade-in');
+            document.getElementById('heartCanvas').classList.add('fade-in');
+
+            isLoggedIn = true;
+            animationRunning = true;
+            drawHeartText();
+        }
+    </script>
+</body>
+</html>
